@@ -1,39 +1,47 @@
 import os
-import random
 import datetime
 
-def generate_commit(dateStart, dateEnd, fill_rate=0.6, max_commits_per_day=20):
-    dateStart = datetime.datetime.strptime(dateStart, "%Y-%m-%d")
-    dateEnd = datetime.datetime.strptime(dateEnd, "%Y-%m-%d")
-    delta = datetime.timedelta(days=1)
-    skip_probability = 1 - fill_rate
+# Pattern RAFI: 1 = hari commit (ditimpa 10 commit), 0 = biarkan saja
+PATTERN = [
+    "111100011100111110111", # Sunday
+    "100010100010100000010", # Monday
+    "100010100010100000010", # Tuesday
+    "111100111110111100010", # Wednesday
+    "100100100010100000010", # Thursday
+    "100010100010100000010", # Friday
+    "100010100010100000111", # Saturday
+]
 
-    while dateStart <= dateEnd:
-        # skip random hari biar ga 100% penuh
-        if random.random() < skip_probability:
-            dateStart += delta
-            continue
-
-        commits_today = random.randint(1, max_commits_per_day)
-
-        for _ in range(commits_today):
-            hour = random.randint(8, 22)
-            minute = random.randint(0, 59)
-            second = random.randint(0, 59)
-            commit_time = dateStart.replace(hour=hour, minute=minute, second=second)
-
-            with open("commit.txt", "a") as file:
-                file.write("Commit: " + commit_time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
-
-            os.system("git add .")
-            os.system(
-                'git commit --date="' + commit_time.strftime("%Y-%m-%dT%H:%M:%S") +
-                '" -m "Update: ' + commit_time.strftime("%Y-%m-%d") + '"'
-            )
-
-        print(f"{dateStart.strftime('%Y-%m-%d')}: {commits_today} commit(s)")
-        dateStart += delta
+def generate_rafi_commits(start_date_str, pattern):
+    start_date = datetime.datetime.strptime(start_date_str, "%Y-%m-%d")
+    num_weeks = len(pattern[0])
+    
+    for week_idx in range(num_weeks):
+        for day_idx in range(7):
+            # Jika polanya 1, kita akan tambahkan 10 commit di hari tersebut
+            # Jika polanya 0, kita akan lewati dan biarkan history yang lama apa adanya
+            if pattern[day_idx][week_idx] == '1':
+                delta_days = (week_idx * 7) + day_idx
+                current_date = start_date + datetime.timedelta(days=delta_days)
+                
+                commits_today = 10
+                
+                for commit_idx in range(commits_today):
+                    # Set waktu jam 12 ke atas agar rapi
+                    commit_time = current_date.replace(hour=12 + (commit_idx % 10), minute=0, second=0)
+                    
+                    with open("commit.txt", "a") as file:
+                        file.write(f"Commit RAFI: {commit_time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+                    
+                    os.system("git add .")
+                    os.system(
+                        f'git commit --date="{commit_time.strftime("%Y-%m-%dT%H:%M:%S")}" '
+                        f'-m "Update RAFI Pattern: {commit_time.strftime("%Y-%m-%d")}"'
+                    )
+                
+                print(f"Menambahkan {commits_today} commit pada {current_date.strftime('%Y-%m-%d')} (Tulisan RAFI)")
 
     os.system("git push origin main")
 
-generate_commit("2026-01-01", "2026-09-04", fill_rate=0.6, max_commits_per_day=20)
+# Mulai dari 20 April 2025 agar pas di tengah tahun
+generate_rafi_commits("2025-04-20", PATTERN)
