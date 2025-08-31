@@ -19,5 +19,5 @@ def generate_commit(dateStart, dateEnd):
     
     os.system("git push origin main")
 
-generate_commit("2025-08-31", "2025-12-31") 
+generate_commit("2025-08-31", "2026-09-04") 
 
