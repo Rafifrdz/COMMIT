@@ -2,7 +2,7 @@ import os
 import random
 import datetime
 
-def generate_commit(dateStart, dateEnd, fill_rate=0.8, max_commits_per_day=3):
+def generate_commit(dateStart, dateEnd, fill_rate=0.6, max_commits_per_day=20):
     dateStart = datetime.datetime.strptime(dateStart, "%Y-%m-%d")
     dateEnd = datetime.datetime.strptime(dateEnd, "%Y-%m-%d")
     delta = datetime.timedelta(days=1)
@@ -36,5 +36,4 @@ def generate_commit(dateStart, dateEnd, fill_rate=0.8, max_commits_per_day=3):
 
     os.system("git push origin main")
 
-# hanya rentang 2026
-generate_commit("2026-01-01", "2026-09-04", fill_rate=0.8)
+generate_commit("2026-01-01", "2026-09-04", fill_rate=0.6, max_commits_per_day=20)
