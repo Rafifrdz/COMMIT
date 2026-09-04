@@ -13,7 +13,7 @@ def generate_commit(dateStart, dateEnd):
         file.close()
 
         os.system("git add .")
-        os.system("git commit --date='" + dateStart.strftime("%Y-%m-%d") + "T12:00:00' -m 'Commit: " + dateStart.strftime("%Y-%m-%d") + "'")
+        os.system('git commit --date="' + dateStart.strftime("%Y-%m-%d") + 'T12:00:00" -m "Commit: ' + dateStart.strftime("%Y-%m-%d") + '"')
 
         dateStart += delta
     
